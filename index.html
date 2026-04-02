@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Tic Tac Toe · AI Master · Ultimate Arena</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 30%, #0a0f1e, #03060c);
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+        }
+
+        .arena {
+            max-width: 1500px;
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        /* ========== CORE GAME CARD ========== */
+        .game-core {
+            flex: 1.2;
+            min-width: 320px;
+            background: rgba(8, 18, 28, 0.78);
+            backdrop-filter: blur(18px);
+            border-radius: 48px;
+            padding: 24px;
+            border: 1px solid rgba(255, 200, 120, 0.35);
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Control Bar - Rapi */
+        .control-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .control-btn, .difficulty-select {
+            background: #1e3a4a;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: #f5efdf;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .control-btn:hover, .difficulty-select:hover {
+            background: #2e5a6e;
+            transform: scale(0.98);
+        }
+        .difficulty-select {
+            background: #2a4a5a;
+            cursor: pointer;
+        }
+
+        /* Player Stats - Layout Grid yang Rapi */
+        .player-stats-grid {
+            background: linear-gradient(135deg, #10262e, #07161f);
+            border-radius: 32px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 200, 100, 0.3);
+        }
+        .stats-row {
+            display: flex;
+            justify-content: space-around;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .stat-card {
+            text-align: center;
+            flex: 1;
+            min-width: 80px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 28px;
+            padding: 8px 12px;
+        }
+        .stat-label {
+            font-size: 0.65rem;
+            color: #cbdbe6;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fff2df;
+            line-height: 1.2;
+        }
+        .player-name-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 200, 100, 0.25);
+        }
+        .player-name-badge {
+            background: rgba(255, 180, 70, 0.25);
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: #ffdfaa;
+            transition: 0.2s;
+            border: 1px solid rgba(255, 180, 70, 0.5);
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .player-name-badge:hover {
+            background: rgba(255, 180, 70, 0.45);
+            transform: scale(1.02);
+        }
+        .streak-badge-mini {
+            background: #ff6b6b33;
+            padding: 5px 14px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #ffbc7a;
+        }
+
+        /* Score Row */
+        .score-row {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+        .score-tile {
+            background: rgba(0, 0, 0, 0.45);
+            border-radius: 56px;
+            padding: 10px 12px;
+            text-align: center;
+            flex: 1;
+            border-bottom: 2px solid #ffb347;
+        }
+        .score-tile span:first-child {
+            font-size: 0.7rem;
+            color: #ccddee;
+            display: block;
+        }
+        .score-tile .digit {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #fff5e6;
+            line-height: 1.2;
+        }
+
+        /* Board */
+        .board-premium {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 18px;
+            border-radius: 48px;
+            margin-bottom: 24px;
+            position: relative;
+        }
+        .cell-premium {
+            background: linear-gradient(145deg, #1f3a46, #122630);
+            aspect-ratio: 1;
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: 0 7px 0 #0a151f;
+            font-family: 'Segoe UI', system-ui;
+        }
+        .cell-premium:active {
+            transform: translateY(3px);
+            box-shadow: 0 4px 0 #0a151f;
+        }
+        .cell-premium.X {
+            color: #7ad0ff;
+            text-shadow: 0 0 10px #2a9eff;
+        }
+        .cell-premium.O {
+            color: #ffc27a;
+            text-shadow: 0 0 10px #ffaa44;
+        }
+        .disabled-cell {
+            cursor: default;
+            transform: none;
+            opacity: 0.95;
+        }
+
+        /* Win Line Animation */
+        .win-line {
+            position: absolute;
+            background: linear-gradient(90deg, #ffd966, #ffaa44);
+            box-shadow: 0 0 12px #ffaa44;
+            border-radius: 4px;
+            animation: winGlow 0.4s ease-out;
+            pointer-events: none;
+        }
+        @keyframes winGlow {
+            0% { opacity: 0; transform: scaleX(0); }
+            100% { opacity: 1; transform: scaleX(1); }
+        }
+
+        .status-modern {
+            background: #071e28cc;
+            border-radius: 56px;
+            padding: 12px 16px;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #ffefcf;
+            margin-bottom: 20px;
+            backdrop-filter: blur(4px);
+        }
+
+        .btn-glow {
+            background: linear-gradient(100deg, #e9a23b, #cf7a1f);
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 48px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.1s linear;
+            box-shadow: 0 5px 0 #854d14;
+            color: #1f2a2e;
+            font-family: inherit;
+        }
+        .btn-glow:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #854d14;
+        }
+
+        /* ========== LEADERBOARD ========== */
+        .leader-pavilion {
+            background: rgba(5, 16, 24, 0.88);
+            backdrop-filter: blur(18px);
+            border-radius: 48px;
+            width: 420px;
+            padding: 22px 18px;
+            border: 1px solid rgba(255, 200, 100, 0.4);
+        }
+        .top-header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .top-header h2 {
+            font-size: 1.4rem;
+            background: linear-gradient(135deg, #ffdfaa, #ffbc6e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .table-scroll {
+            max-height: 430px;
+            overflow-y: auto;
+            border-radius: 28px;
+        }
+        .global-rank {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+        }
+        .global-rank th {
+            background: #00000066;
+            padding: 10px 5px;
+            color: #ffddbb;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            backdrop-filter: blur(4px);
+        }
+        .global-rank td {
+            padding: 8px 5px;
+            border-bottom: 1px solid #ffcf7a40;
+            color: #f5f0e6;
+            text-align: center;
+        }
+        .rank-gold td:first-child {
+            font-weight: bold;
+            color: #ffd966;
+        }
+        .current-player-row {
+            background: #ffb34733;
+            border-left: 3px solid #ffb347;
+        }
+        .clickable-name {
+            cursor: pointer;
+            background: #3a6e8233;
+            padding: 4px 12px;
+            border-radius: 30px;
+            display: inline-block;
+            transition: 0.1s;
+            font-weight: 500;
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .clickable-name:hover {
+            background: #ffb347aa;
+            color: #1e2a2f;
+        }
+        .action-dual {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .sec-btn {
+            background: #1f4a5e;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: #fff0da;
+            transition: 0.1s;
+            font-family: inherit;
+        }
+        .sec-btn:active {
+            transform: scale(0.96);
+        }
+        .share-btn {
+            background: #2e6b5c;
+        }
+        .legend {
+            font-size: 0.6rem;
+            text-align: center;
+            margin-top: 16px;
+            color: #b0c4ce;
+        }
+
+        @media (max-width: 880px) {
+            .leader-pavilion { width: 100%; max-width: 480px; }
+            .cell-premium { font-size: 2.2rem; }
+            .stat-value { font-size: 1.3rem; }
+            .control-bar { justify-content: center; }
+            .stats-row { gap: 8px; }
+            .stat-card { min-width: 70px; padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+<div class="arena">
+    <div class="game-core">
+        <!-- Control Bar -->
+        <div class="control-bar">
+            <select id="difficultySelect" class="difficulty-select">
+                <option value="easy">🌿 Easy</option>
+                <option value="medium">⚡ Medium</option>
+                <option value="hard" selected>🔥 Hard</option>
+            </select>
+            <button class="control-btn" id="themeToggle">🎨 Dark/Light</button>
+            <button class="control-btn" id="soundToggle">🔊 Sound ON</button>
+        </div>
+
+        <!-- Player Stats - Layout Terpisah & Rapi -->
+        <div class="player-stats-grid">
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-label">🏆 WIN</div>
+                    <div class="stat-value" id="totalWinStat">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">⭐ SCORE</div>
+                    <div class="stat-value" id="globalScoreStat">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">🔥 STR</div>
+                    <div class="stat-value" id="streakStat">0</div>
+                </div>
+            </div>
+            <div class="player-name-section">
+                <div class="player-name-badge" id="playerNameBadge" title="Klik untuk ganti nama">👤 Legionnaire</div>
+                <div class="streak-badge-mini" id="streakBadge">⚡ Best: 0</div>
+            </div>
+        </div>
+
+        <div class="score-row">
+            <div class="score-tile"><span>👤 KAMU (X)</span><div class="digit" id="playerScore">0</div></div>
+            <div class="score-tile"><span>🤖 AI (O)</span><div class="digit" id="aiScore">0</div></div>
+            <div class="score-tile"><span>🤝 SERI</span><div class="digit" id="drawScore">0</div></div>
+        </div>
+        
+        <div class="board-premium" id="board"></div>
+        <div class="status-modern" id="statusMsg">✨ Giliranmu · Klik kotak (X)</div>
+        <button class="btn-glow" id="resetGameBtn">⟳ GAME BARU</button>
+    </div>
+
+    <div class="leader-pavilion">
+        <div class="top-header"><span>🌐</span><h2>TOP GLOBAL 51</h2><span>🏆</span></div>
+        <div class="table-scroll">
+            <table class="global-rank">
+                <thead><tr><th>#</th><th>🏅</th><th>NAMA</th><th>🏆WIN</th><th>⭐SCORE</th></thead>
+                <tbody id="leaderboardBody"></tbody>
+            </table>
+        </div>
+        <div class="action-dual">
+            <button class="sec-btn" id="resetGlobalBtn">🗑 Reset Global</button>
+            <button class="sec-btn" id="editMyNameBtn">✏️ Ganti Nama</button>
+            <button class="sec-btn share-btn" id="shareBtn">📤 Share Score</button>
+        </div>
+        <div class="legend">★ Klik nama di tabel untuk edit | Menang +12 poin & streak</div>
+    </div>
+</div>
+
+<script>
+    // ========== GLOBAL SYSTEM ==========
+    let globalPlayers = [];
+    let currentPlayerName = "Legionnaire";
+    let playerStats = { wins: 0, draws: 0, losses: 0, streak: 0, maxStreak: 0 };
+    let localPlayerWin = 0, localAIWin = 0, localDraw = 0;
+    let boardState = ["", "", "", "", "", "", "", "", ""];
+    let gameActive = true, currentTurn = "player";
+    let boardCells = [];
+    let currentDifficulty = "hard";
+    let soundEnabled = true;
+    let winLineElement = null;
+    let audioCtx = null;
+
+    const PLAYER_SYMBOL = "X", AI_SYMBOL = "O";
+
+    // Sound Effect Halus
+    function playSound(type) {
+        if (!soundEnabled) return;
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            if (type === 'click') {
+                osc.frequency.value = 880;
+                osc.type = 'sine';
+                gain.gain.value = 0.08;
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            } else if (type === 'win') {
+                osc.frequency.value = 1318.52;
+                osc.type = 'sine';
+                gain.gain.value = 0.12;
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+                osc.start(now);
+                osc.stop(now + 0.5);
+                setTimeout(() => {
+                    if(audioCtx) {
+                        const osc2 = audioCtx.createOscillator();
+                        const gain2 = audioCtx.createGain();
+                        osc2.connect(gain2);
+                        gain2.connect(audioCtx.destination);
+                        osc2.frequency.value = 1760;
+                        osc2.type = 'sine';
+                        gain2.gain.value = 0.08;
+                        gain2.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.4);
+                        osc2.start();
+                        osc2.stop(audioCtx.currentTime + 0.4);
+                    }
+                }, 100);
+            } else if (type === 'lose') {
+                osc.frequency.value = 440;
+                osc.type = 'triangle';
+                gain.gain.value = 0.1;
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            }
+        } catch(e) { console.log("audio skip"); }
+    }
+
+    // Generate 50 bots
+    function generate50Bots() {
+        const names = ["AlphaCore","NyxBot","ZephyrAI","CrimsonX","VoidMind","SteelMage","Astraea","NexusPro","QuantumTic","BlitzKrieg",
+            "Oracle_X","FrostByte","EmberAI","Titanium","CerebroX","Nova_9","DarkMatter","Solaris","VenomBot","Cyberdyne",
+            "Eclipse","PhoenixAI","Ragnarok","Valkyrie","SageZero","Chronos","Aether","Kraken","Mirage","Nemesis",
+            "Obsidian","Pyre","RiftWalker","StormCell","Tempest","Umbra","Vortex","Warden","Xenon","Ymir",
+            "Zealot","Artemis","Boreas","Cinder","Draco","Echo","Fury","Glacier","Havoc","Iris"];
+        let bots = [];
+        for(let i=0;i<50;i++){
+            let wins = Math.floor(Math.random() * 70) + 3;
+            if(i<5) wins = 85 - i*3;
+            bots.push({ name: names[i % names.length] + (i>names.length-1?`_${Math.floor(i/names.length)}`:""), wins: wins, globalScore: wins*12 });
+        }
+        return bots.sort((a,b)=>b.globalScore-a.globalScore);
+    }
+
+    // DB
+    function loadDB() {
+        const stored = localStorage.getItem("ttt_ultimate_v5");
+        if(stored){
+            try{
+                const p = JSON.parse(stored);
+                if(p.players && p.players.length===51){
+                    globalPlayers = p.players;
+                    if(p.meta){
+                        currentPlayerName = p.meta.name;
+                        playerStats = p.meta.stats || {wins:0,draws:0,losses:0,streak:0,maxStreak:0};
+                        localPlayerWin = p.meta.localWins||0;
+                        localAIWin = p.meta.localAI||0;
+                        localDraw = p.meta.localDraw||0;
+                    }
+                } else throw new Error();
+            } catch(e){ initFresh(); }
+        } else initFresh();
+        ensurePlayer();
+        sortAndSave();
+    }
+    function initFresh(){
+        globalPlayers = generate50Bots();
+        currentPlayerName = "Legionnaire";
+        playerStats = {wins:0,draws:0,losses:0,streak:0,maxStreak:0};
+        localPlayerWin=localAIWin=localDraw=0;
+        globalPlayers.push({name:currentPlayerName, wins:0, globalScore:0});
+    }
+    function ensurePlayer(){
+        let idx = globalPlayers.findIndex(p=>p.name===currentPlayerName);
+        if(idx!==-1){ globalPlayers[idx].wins = playerStats.wins; globalPlayers[idx].globalScore = playerStats.wins*12; }
+        else globalPlayers.push({name:currentPlayerName, wins:playerStats.wins, globalScore:playerStats.wins*12});
+        globalPlayers.sort((a,b)=>b.globalScore-a.globalScore);
+        if(globalPlayers.length>51) globalPlayers = globalPlayers.slice(0,51);
+        while(globalPlayers.length<51) globalPlayers.push({name:`Rookie${globalPlayers.length+1}`, wins:0, globalScore:0});
+    }
+    function sortAndSave(){
+        globalPlayers.sort((a,b)=>b.globalScore-a.globalScore);
+        for(let i=0;i<globalPlayers.length;i++){
+            if(i===0) globalPlayers[i].trophy="👑🏆";
+            else if(i===1) globalPlayers[i].trophy="🥈🏅";
+            else if(i===2) globalPlayers[i].trophy="🥉⭐";
+            else globalPlayers[i].trophy="✨";
+        }
+        localStorage.setItem("ttt_ultimate_v5", JSON.stringify({players:globalPlayers, meta:{name:currentPlayerName, stats:playerStats, localWins:localPlayerWin, localAI:localAIWin, localDraw:localDraw}}));
+    }
+    function updateGlobal(){ ensurePlayer(); sortAndSave(); renderLeaderboard(); updatePersonalUI(); }
+
+    // AI Logic
+    function aiMoveEasy(){
+        let moves = [];
+        for(let i=0;i<9;i++) if(boardState[i]==="") moves.push(i);
+        return moves.length ? moves[Math.floor(Math.random()*moves.length)] : -1;
+    }
+    function checkWinner(board, sym){
+        const w=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+        for(let p of w) if(board[p[0]]===sym && board[p[1]]===sym && board[p[2]]===sym) return p;
+        return null;
+    }
+    function isBoardFull(board){ return board.every(c=>c!==""); }
+    function minimax(board, depth, isMax){
+        if(checkWinner(board, AI_SYMBOL)) return 10-depth;
+        if(checkWinner(board, PLAYER_SYMBOL)) return depth-10;
+        if(isBoardFull(board)) return 0;
+        if(isMax){
+            let best=-Infinity;
+            for(let i=0;i<9;i++) if(board[i]===""){
+                board[i]=AI_SYMBOL;
+                let score=minimax(board,depth+1,false);
+                board[i]="";
+                best=Math.max(score,best);
+            }
+            return best;
+        } else {
+            let best=Infinity;
+            for(let i=0;i<9;i++) if(board[i]===""){
+                board[i]=PLAYER_SYMBOL;
+                let score=minimax(board,depth+1,true);
+                board[i]="";
+                best=Math.min(score,best);
+            }
+            return best;
+        }
+    }
+    function bestAIMoveHard(){
+        let bestScore=-Infinity, move=-1;
+        for(let i=0;i<9;i++) if(boardState[i]===""){
+            boardState[i]=AI_SYMBOL;
+            let score=minimax(boardState,0,false);
+            boardState[i]="";
+            if(score>bestScore){ bestScore=score; move=i; }
+        }
+        return move;
+    }
+    function bestAIMoveMedium(){
+        if(Math.random()<0.3) return aiMoveEasy();
+        return bestAIMoveHard();
+    }
+    function getAIMove(){
+        if(currentDifficulty==='easy') return aiMoveEasy();
+        if(currentDifficulty==='medium') return bestAIMoveMedium();
+        return bestAIMoveHard();
+    }
+
+    function showWinLine(winPattern){
+        if(winLineElement) winLineElement.remove();
+        const boardDiv = document.querySelector('.board-premium');
+        if(!winPattern) return;
+        const startCell = boardCells[winPattern[0]];
+        const endCell = boardCells[winPattern[2]];
+        const rect1 = startCell.getBoundingClientRect();
+        const rect2 = endCell.getBoundingClientRect();
+        const boardRect = boardDiv.getBoundingClientRect();
+        const line = document.createElement('div');
+        line.className = 'win-line';
+        const x1 = rect1.left + rect1.width/2 - boardRect.left;
+        const y1 = rect1.top + rect1.height/2 - boardRect.top;
+        const x2 = rect2.left + rect2.width/2 - boardRect.left;
+        const y2 = rect2.top + rect2.height/2 - boardRect.top;
+        const length = Math.hypot(x2-x1, y2-y1);
+        const angle = Math.atan2(y2-y1, x2-x1) * 180 / Math.PI;
+        line.style.width = `${length}px`;
+        line.style.height = '6px';
+        line.style.left = `${x1}px`;
+        line.style.top = `${y1}px`;
+        line.style.transform = `rotate(${angle}deg)`;
+        boardDiv.style.position = 'relative';
+        boardDiv.appendChild(line);
+        winLineElement = line;
+        setTimeout(()=>{ if(winLineElement) winLineElement.remove(); }, 700);
+    }
+
+    async function aiMove(){
+        if(!gameActive || currentTurn!=="ai") return;
+        await new Promise(r=>setTimeout(r,90));
+        if(!gameActive || currentTurn!=="ai") return;
+        const move = getAIMove();
+        if(move!==-1 && boardState[move]===""){
+            makeMove(move, AI_SYMBOL);
+            const win = checkWinner(boardState, AI_SYMBOL);
+            if(win){ showWinLine(win); playSound('lose'); handleAIWin(); return; }
+            else if(isBoardFull(boardState)){ handleDraw(); return; }
+            currentTurn="player";
+            document.getElementById("statusMsg").innerHTML="✨ Giliranmu (X) ✨";
+        } else if(isBoardFull(boardState) && gameActive) handleDraw();
+    }
+
+    function makeMove(idx, sym){
+        if(boardState[idx]!=="" || !gameActive) return false;
+        boardState[idx]=sym;
+        boardCells[idx].innerText=sym;
+        boardCells[idx].classList.add(sym==="X"?"X":"O","disabled-cell");
+        playSound('click');
+        return true;
+    }
+
+    function playerMove(idx){
+        if(!gameActive || currentTurn!=="player") return;
+        if(boardState[idx]!=="") return;
+        makeMove(idx, PLAYER_SYMBOL);
+        const win = checkWinner(boardState, PLAYER_SYMBOL);
+        if(win){ showWinLine(win); playSound('win'); handlePlayerWin(); return; }
+        else if(isBoardFull(boardState)){ handleDraw(); return; }
+        currentTurn="ai";
+        document.getElementById("statusMsg").innerHTML="🤖 AI menganalisis...";
+        aiMove();
+    }
+
+    function handlePlayerWin(){
+        gameActive=false;
+        localPlayerWin++;
+        playerStats.wins++;
+        playerStats.streak++;
+        if(playerStats.streak>playerStats.maxStreak) playerStats.maxStreak=playerStats.streak;
+        updateLocalUI();
+        updateGlobal();
+        document.getElementById("statusMsg").innerHTML="🎉 VICTORY! +12 POINTS 🎉";
+    }
+    function handleAIWin(){
+        gameActive=false;
+        localAIWin++;
+        playerStats.losses++;
+        playerStats.streak=0;
+        updateLocalUI();
+        document.getElementById("statusMsg").innerHTML="🤖 AI menang... Streak putus!";
+    }
+    function handleDraw(){
+        gameActive=false;
+        localDraw++;
+        playerStats.draws++;
+        updateLocalUI();
+        document.getElementById("statusMsg").innerHTML="🤝 DRAW! Permainan bagus.";
+    }
+
+    function resetGameBoard(){
+        boardState = ["","","","","","","","",""];
+        gameActive=true;
+        currentTurn="player";
+        if(winLineElement) winLineElement.remove();
+        for(let i=0;i<boardCells.length;i++){
+            boardCells[i].innerText="";
+            boardCells[i].classList.remove("X","O","disabled-cell");
+        }
+        document.getElementById("statusMsg").innerHTML="✨ Giliranmu (X) ✨";
+    }
+
+    function updateLocalUI(){
+        document.getElementById("playerScore").innerText = localPlayerWin;
+        document.getElementById("aiScore").innerText = localAIWin;
+        document.getElementById("drawScore").innerText = localDraw;
+        document.getElementById("streakStat").innerHTML = playerStats.streak > 0 ? `${playerStats.streak}` : "0";
+        document.getElementById("streakBadge").innerHTML = `⚡ Best: ${playerStats.maxStreak}`;
+    }
+    function updatePersonalUI(){
+        document.getElementById("totalWinStat").innerText = playerStats.wins;
+        document.getElementById("globalScoreStat").innerText = playerStats.wins * 12;
+        document.getElementById("playerNameBadge").innerHTML = `👤 ${currentPlayerName}`;
+        document.getElementById("playerNameBadge").title = "Klik untuk ganti nama";
+    }
+
+    function renderLeaderboard(){
+        const tbody = document.getElementById("leaderboardBody");
+        if(!tbody) return;
+        let html = "";
+        for(let i=0;i<globalPlayers.length;i++){
+            const p = globalPlayers[i];
+            const isCurrent = p.name === currentPlayerName;
+            html += `<tr class="${isCurrent ? 'current-player-row' : ''}">
+                        <td><strong>${i+1}</strong>\\
+                        <td>${p.trophy||"🏅"}</td>\\
+                        <td><span class="clickable-name" data-name="${escapeHtml(p.name)}" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}${isCurrent?' 👑':''}</span></td>\\
+                        <td>${p.wins}</td>\\
+                        <td>⭐ ${p.globalScore}</td>\\
+                      </tr>`;
+        }
+        tbody.innerHTML = html;
+        document.querySelectorAll(".clickable-name").forEach(el=>{
+            el.addEventListener("click",()=>{
+                let old = el.getAttribute("data-name");
+                let newName = prompt("Edit nama:", old);
+                if(newName && newName.trim() && newName!==old) editName(old, newName.trim());
+            });
+        });
+    }
+
+    function editName(oldName, newName){
+        let idx = globalPlayers.findIndex(p=>p.name===oldName);
+        if(idx===-1) return;
+        let dup = globalPlayers.find(p=>p.name===newName && p.name!==oldName);
+        if(dup){
+            if(confirm(`"${newName}" sudah ada. Gabung statistik?`)){
+                dup.wins += globalPlayers[idx].wins;
+                dup.globalScore = dup.wins*12;
+                globalPlayers.splice(idx,1);
+                if(oldName===currentPlayerName){
+                    currentPlayerName = newName;
+                    playerStats.wins = dup.wins;
+                }
+                updateGlobal();
+                return;
+            } else return;
+        }
+        globalPlayers[idx].name = newName;
+        if(oldName===currentPlayerName) currentPlayerName = newName;
+        updateGlobal();
+        alert(`Nama diubah jadi "${newName}"`);
+    }
+
+    function changeActivePlayer(){
+        let newName = prompt("Nama barumu:", currentPlayerName);
+        if(newName && newName.trim() && newName!==currentPlayerName) editName(currentPlayerName, newName.trim());
+    }
+
+    function resetGlobal(){
+        if(confirm("Reset semua data global & 50 bot baru?")){
+            globalPlayers = generate50Bots();
+            playerStats = {wins:0,draws:0,losses:0,streak:0,maxStreak:0};
+            localPlayerWin=localAIWin=localDraw=0;
+            currentPlayerName = "Legionnaire";
+            globalPlayers.push({name:currentPlayerName, wins:0, globalScore:0});
+            updateGlobal();
+            updateLocalUI();
+            resetGameBoard();
+        }
+    }
+
+    function shareScore(){
+        const rank = globalPlayers.findIndex(p=>p.name===currentPlayerName)+1;
+        const text = `🏆 TIC TAC TOE MASTER 🏆\n👤 ${currentPlayerName}\n🏆 Wins: ${playerStats.wins}\n⭐ Score: ${playerStats.wins*12}\n🔥 Streak: ${playerStats.streak}\n🌍 Rank: #${rank} of 51`;
+        navigator.clipboard?.writeText(text);
+        alert("✨ Skor tersalin ke clipboard! ✨");
+    }
+
+    function initBoardUI(){
+        const boardDiv = document.getElementById("board");
+        boardDiv.innerHTML = "";
+        boardCells = [];
+        for(let i=0;i<9;i++){
+            let cell = document.createElement("div");
+            cell.classList.add("cell-premium");
+            cell.setAttribute("data-idx",i);
+            cell.addEventListener("click",()=>playerMove(i));
+            boardDiv.appendChild(cell);
+            boardCells.push(cell);
+        }
+    }
+
+    function escapeHtml(str){ return str.replace(/[&<>]/g, m=>({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m])); }
+
+    // Theme Toggle
+    let isDark = true;
+    document.getElementById("themeToggle")?.addEventListener("click",()=>{
+        isDark = !isDark;
+        if(!isDark){
+            document.body.style.background = "linear-gradient(135deg, #d4dcec, #b8c4d4)";
+            document.querySelectorAll(".game-core, .leader-pavilion").forEach(el => el.style.background = "rgba(240, 245, 250, 0.92)");
+        } else {
+            document.body.style.background = "radial-gradient(circle at 20% 30%, #0a0f1e, #03060c)";
+            document.querySelectorAll(".game-core, .leader-pavilion").forEach(el => el.style.background = "");
+        }
+    });
+    document.getElementById("soundToggle")?.addEventListener("click",()=>{
+        soundEnabled = !soundEnabled;
+        document.getElementById("soundToggle").innerText = soundEnabled ? "🔊 Sound ON" : "🔇 Sound OFF";
+    });
+    document.getElementById("difficultySelect")?.addEventListener("change",(e)=> currentDifficulty = e.target.value);
+    document.getElementById("resetGameBtn")?.addEventListener("click",()=>resetGameBoard());
+    document.getElementById("resetGlobalBtn")?.addEventListener("click",()=>resetGlobal());
+    document.getElementById("editMyNameBtn")?.addEventListener("click",()=>changeActivePlayer());
+    document.getElementById("shareBtn")?.addEventListener("click",()=>shareScore());
+    document.getElementById("playerNameBadge")?.addEventListener("click",()=>changeActivePlayer());
+
+    function init(){
+        loadDB();
+        initBoardUI();
+        updateLocalUI();
+        updatePersonalUI();
+        resetGameBoard();
+        renderLeaderboard();
+    }
+    init();
+</script>
+</body>
+</html>
